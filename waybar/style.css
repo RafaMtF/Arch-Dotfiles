@@ -1,0 +1,58 @@
+* {
+    font-family: Source Code Pro;
+    font-weight: 600;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+.modules-right {
+    background-color: #303446;
+    margin-right: 10px;
+    padding: 0 10px 0 10px;
+    border: 0;
+    border-radius: 15px;
+}
+
+.modules-left {
+    background-color: #303446;
+    margin-left: 10px;
+    padding: 0 10px 0 10px;
+    border: 0;
+    border-radius: 15px;
+}
+
+.modules-center {
+    background-color: #303446;
+    padding: 0 10px 0 10px;
+    border: 0;
+    border-radius: 15px;
+}
+
+tooltip {
+    background: #414559;
+    color: #c6d0f5;
+    border: 0;
+    border-radius: 15px;
+}
+
+tooltip label {
+    color: #c6d0f5;
+}
+
+window#waybar {
+    background: transparent;
+    /* background-color: #303446; */
+    color: #c6d0f5;
+}
+
+#workspaces button {
+    background: transparent;
+    padding: 0 5px;
+    color: #c6d0f5;
+    border: 0;
+}
+
+#workspaces button.focused {
+    border: 0;
+}
