@@ -10,13 +10,13 @@ CHOICE=$(echo -e "$OPTIONS" | rofi -dmenu -i -p "Hyprshot")
 
 case "$CHOICE" in
     *Monitor)
-        hyprshot -m output
+        hyprshot -m output -o ~/Pictures/Screenshots
         ;;
     *Window)
-        hyprshot -m window
+        hyprshot -m window -o ~/Pictures/Screenshots
         ;;
     *Region)
-        hyprshot -m region
+        hyprshot -m region -o ~/Pictures/Screenshots
         ;;
     *"Monitor (Clipboard)")
         hyprshot -m output --clipboard-only

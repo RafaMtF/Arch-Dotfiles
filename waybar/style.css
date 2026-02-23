@@ -53,6 +53,30 @@ window#waybar {
     border: 0;
 }
 
-#workspaces button.focused {
-    border: 0;
+#workspaces button.active {
+    color: #f4b8e4;
+}
+
+#wireplumber {
+    color: #99d1db;
+}
+
+#language {
+    color: #a6d189;
+}
+
+#cpu {
+    color: #8caaee;
+}
+
+#memory {
+    color: #eebebe;
+}
+
+#custom-power {
+    color: #e78284
+}
+
+#custom-screenshot {
+    color: #ca9ee6;
 }
