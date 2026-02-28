@@ -3,5 +3,6 @@
 To install all packages use: 
 
 ```bash
-sudo pacman -S --needed - < packages.txt
+$ chmod +x install.sh
+$ ./install.sh
 ```
