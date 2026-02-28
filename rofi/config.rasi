@@ -54,8 +54,8 @@ element-icon {
 }
 
 listview {
-	// columns: 2;
-	lines: 9;
+	columns: 2;
+	lines: 12;
 	padding: 8 0;
 	fixed-height: true;
 	fixed-columns: true;
