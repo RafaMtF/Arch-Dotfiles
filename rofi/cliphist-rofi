@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Display the 10 most recent clipboard entries
+selection=$(cliphist list | head -n 12 | rofi \
+    -dmenu \
+    -i \
+    -p "Clipboard" \
+    -theme "~/.config/rofi/clipboard.rasi")
+
+# Do nothing if Rofi was cancelled
+if [[ -z "$selection" ]]; then
+    exit 0
+fi
+
+# Restore selected clipboard entry
+printf '%s\n' "$selection" | cliphist decode | wl-copy
