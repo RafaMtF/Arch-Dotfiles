@@ -1,121 +1,129 @@
 // -*- mode: jsonc -*-
 {
-    // Bar settings
-    "height": 30,
-    "margin-top": 10,
-    "spacing": 10,
-    // Modules on the bar
-    "modules-left": [
-        "custom/launcher",
-        "hyprland/workspaces",
-        "hyprland/window"
-    ],
-    "modules-center": [
-        "clock"
-    ],
-    "modules-right": [
-        "tray",
-        "custom/separator",
-        "wireplumber",
-        "custom/separator",
-        "hyprland/language",
-        "custom/separator",
-        "cpu",
-        "memory",
-        "custom/separator",
-        "custom/color-picker",
-        "custom/screenshot",
-        "custom/power"
-    ],
-    // Module definitions
-    "hyprland/workspaces": {
-        "format": "{icon}",
-        "format-icons": {
-            "1": "󰍹",
-            "2": "",
-            "3": "",
-            "4": "",
-            "5": "",
-            "6": "6",
-            "7": "7",
-            "8": "",
-            "9": "󰖺"
-        },
-        "on-scroll-up": "hyprctl dispatch workspace e+1",
-        "on-scroll-down": "hyprctl dispatch workspace e-1"
+  // Bar settings
+  "height": 30,
+  "margin-top": 10,
+  "spacing": 10,
+  // Modules on the bar
+  "modules-left": [
+    "custom/launcher",
+    "custom/separator",
+    "hyprland/workspaces",
+    "hyprland/window",
+  ],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "tray",
+    "custom/separator",
+    "wireplumber",
+    "custom/separator",
+    "hyprland/language",
+    "custom/separator",
+    "cpu",
+    "memory",
+    "custom/separator",
+    "custom/clipboard",
+    "custom/color-picker",
+    "custom/screenshot",
+    "custom/power",
+  ],
+  // Module definitions
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "󰍹",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "6",
+      "7": "7",
+      "8": "",
+      "9": "󰖺",
     },
-    "hyprland/window": {
-        "separate-outputs": true,
-        "tooltip": false
+    "on-scroll-up": "hyprctl dispatch workspace e+1",
+    "on-scroll-down": "hyprctl dispatch workspace e-1",
+  },
+  "hyprland/window": {
+    "separate-outputs": true,
+    "tooltip": false,
+  },
+  "hyprland/language": {
+    "format": "{short}",
+    "on-click": "hyprctl switchxkblayout all next",
+  },
+  "clock": {
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#f4b8e4'><b>{}</b></span>",
+        "days": "<span color='#c6d0f5'><b>{}</b></span>",
+        "weekdays": "<span color='#e5c890'><b>{}</b></span>",
+        "today": "<span color='#e78284'><b>{}</b></span>",
+      },
     },
-    "hyprland/language": {
-        "format": "{short}",
-        "on-click": "hyprctl switchxkblayout all next"
+    "actions": {
+      "on-scroll-down": "shift_up",
+      "on-scroll-up": "shift_down",
+      "on-click-middle": "shift_reset",
+      "on-click-right": "mode",
     },
-    "clock": {
-        "tooltip-format": "<tt>{calendar}</tt>",
-        "calendar": {
-            "mode": "month",
-            "mode-mon-col": 3,
-            "weeks-pos": "right",
-            "on-scroll": 1,
-            "format": {
-                "months": "<span color='#f4b8e4'><b>{}</b></span>",
-                "days": "<span color='#c6d0f5'><b>{}</b></span>",
-                "weekdays": "<span color='#e5c890'><b>{}</b></span>",
-                "today": "<span color='#e78284'><b>{}</b></span>"
-            }
-        },
-        "actions": {
-            "on-scroll-down": "shift_up",
-            "on-scroll-up": "shift_down",
-            "on-click-middle": "shift_reset",
-            "on-click-right": "mode"
-        }
-    },
-    "tray": {
-        "spacing": 5,
-        "icon-size": 20
-    },
-    "cpu": {
-        "interval": 10,
-        "format": "{usage}%  ",
-        "max-length": 10
-    },
-    "memory": {
-        "interval": 10,
-        "format": "{}%  ",
-        "max-length": 10
-    },
-    "wireplumber": {
-        "format": "{node_name}",
-        "scroll-step": 0,
-        "on-click": "~/.config/waybar/Scripts/toggleSink.sh"
-    },
-    "custom/power": {
-        "format": "{icon}",
-        "format-icons": "⏻ ",
-        "tooltip": false,
-        "on-click": "rofi -show power-menu -modi power-menu:~/.config/rofi/rofi-power-menu"
-    },
-    "custom/screenshot": {
-        "format": "{icon}",
-        "tooltip": false,
-        "format-icons": "󰹑 ",
-        "on-click": "~/.config/rofi/screenshot_menu.sh"
-    },
-    "custom/separator": {
-        "format": "|",
-        "tooltip": false
-    },
-    "custom/launcher": {
-        "format": "󰣇 ",
-        "tooltip": false,
-        "on-click": "rofi -show drun"
-    },
-    "custom/color-picker": {
-        "format": " ",
-        "tooltip": false,
-        "on-click": "hyprpicker -a"
-    }
+  },
+  "tray": {
+    "spacing": 5,
+    "icon-size": 20,
+  },
+  "cpu": {
+    "interval": 10,
+    "format": "{usage}%  ",
+    "max-length": 10,
+  },
+  "memory": {
+    "interval": 10,
+    "format": "{}%  ",
+    "max-length": 10,
+  },
+  "wireplumber": {
+    "format": "{node_name}",
+    "scroll-step": 0,
+    "on-click": "~/.config/waybar/Scripts/toggleSink.sh",
+  },
+  "custom/power": {
+    "format": "{icon}",
+    "format-icons": "⏻ ",
+    "tooltip": false,
+    "on-click": "rofi -show power-menu -modi power-menu:~/.config/rofi/rofi-power-menu",
+  },
+  "custom/screenshot": {
+    "format": "{icon}",
+    "tooltip": false,
+    "format-icons": "󰹑 ",
+    "on-click": "~/.config/rofi/screenshot_menu.sh",
+  },
+  "custom/separator": {
+    "format": "|",
+    "tooltip": false,
+  },
+  "custom/launcher": {
+    "format": "󰣇 ",
+    "tooltip": false,
+    "on-click": "rofi -show drun",
+  },
+  "custom/color-picker": {
+    "format": " ",
+    "tooltip": false,
+    "on-click": "hyprpicker -a",
+  },
+  "custom/clipboard": {
+    "format": "󰅍",
+    "tooltip": true,
+    "tooltip-format": false,
+    "on-click": "~/.local/bin/cliphist-rofi",
+    "on-click-right": "cliphist wipe",
+    "on-click-middle": "wl-copy --clear",
+  },
 }

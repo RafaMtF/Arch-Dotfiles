@@ -12,7 +12,7 @@
     margin-right: 10px;
     padding: 0 10px 0 10px;
     border: 0;
-    border-radius: 15px;
+    border-radius: 5px;
 }
 
 .modules-left {
@@ -20,21 +20,21 @@
     margin-left: 10px;
     padding: 0 10px 0 10px;
     border: 0;
-    border-radius: 15px;
+    border-radius: 5px;
 }
 
 .modules-center {
     background-color: #303446;
     padding: 0 10px 0 10px;
     border: 0;
-    border-radius: 15px;
+    border-radius: 5px;
 }
 
 tooltip {
     background: #414559;
     color: #c6d0f5;
     border: 0;
-    border-radius: 15px;
+    border-radius: 5px;
 }
 
 tooltip label {
@@ -43,19 +43,22 @@ tooltip label {
 
 window#waybar {
     background: transparent;
-    /* background-color: #303446; */
+    /*background-color: #303446;*/
     color: #c6d0f5;
 }
 
 #workspaces button {
     background: transparent;
-    padding: 0 5px;
     color: #c6d0f5;
     border: 0;
 }
 
 #workspaces button.active {
     color: #f4b8e4;
+}
+
+#workspaces {
+    padding-left: 0px;
 }
 
 #wireplumber {
@@ -75,7 +78,7 @@ window#waybar {
 }
 
 #custom-power {
-    color: #e78284
+    color: #e78284;
 }
 
 #custom-screenshot {
@@ -90,4 +93,9 @@ window#waybar {
 
 #custom-color-picker {
     color: #ef9f76;
+}
+
+#custom-clipboard {
+    color: #81a1c1;
+    padding-right: 5px;
 }
