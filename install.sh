@@ -8,11 +8,15 @@ readonly DOTFILES_REPO="https://github.com/RafaMtF/Arch-Dotfiles.git"
 readonly DEFAULT_TIMEZONE="America/Sao_Paulo"
 readonly DEFAULT_LOCALE="en_US.UTF-8"
 readonly DEFAULT_KEYMAP="us"
+readonly EFI_SIZE="+1GiB"
+readonly SWAP_SIZE="+8GiB"
 
 DESKTOP=""
 DISPLAY_MANAGER=""
 TARGET_DISK=""
 MOUNTED=0
+SWAP_PART=""
+SWAP_ENABLED=0
 INSTALL_PASSWORD=""
 
 log()  { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -23,6 +27,9 @@ cleanup() {
     if (( MOUNTED )); then
         log "Unmounting /mnt"
         umount -R /mnt 2>/dev/null || true
+    fi
+    if (( SWAP_ENABLED )) && [[ -n "$SWAP_PART" ]]; then
+        swapoff "$SWAP_PART" 2>/dev/null || true
     fi
 }
 trap cleanup EXIT
@@ -79,6 +86,13 @@ select_disk() {
             warn "That disk has mounted partitions."
             continue
         fi
+        # The layout requires 1 GiB EFI + 8 GiB swap + room for root.
+        local disk_bytes
+        disk_bytes="$(blockdev --getsize64 "$TARGET_DISK")"
+        (( disk_bytes > 10 * 1024 * 1024 * 1024 )) || {
+            warn "The selected disk must be larger than 10 GiB for this layout."
+            continue
+        }
         break
     done
 
@@ -135,26 +149,37 @@ select_display_manager() {
 partition_disk() {
     local efi_part root_part
     if [[ "$TARGET_DISK" =~ [0-9]$ ]]; then
-        efi_part="${TARGET_DISK}p1"; root_part="${TARGET_DISK}p2"
+        efi_part="${TARGET_DISK}p1"
+        SWAP_PART="${TARGET_DISK}p2"
+        root_part="${TARGET_DISK}p3"
     else
-        efi_part="${TARGET_DISK}1"; root_part="${TARGET_DISK}2"
+        efi_part="${TARGET_DISK}1"
+        SWAP_PART="${TARGET_DISK}2"
+        root_part="${TARGET_DISK}3"
     fi
 
     log "Creating GPT and wiping $TARGET_DISK"
     wipefs --all --force "$TARGET_DISK"
     sgdisk --zap-all "$TARGET_DISK"
     sgdisk --clear \
-        --new=1:1MiB:+1GiB --typecode=1:EF00 --change-name=1:EFI \
-        --new=2:0:0 --typecode=2:8300 --change-name=2:ArchLinux \
+        --new=1:1MiB:"$EFI_SIZE" --typecode=1:EF00 --change-name=1:EFI \
+        --new=2:0:"$SWAP_SIZE" --typecode=2:8200 --change-name=2:Swap \
+        --new=3:0:0 --typecode=3:8300 --change-name=3:ArchLinux \
         "$TARGET_DISK"
     partprobe "$TARGET_DISK"
     udevadm settle
     sleep 2
-    [[ -b "$efi_part" && -b "$root_part" ]] || die "Partition creation failed."
+    [[ -b "$efi_part" && -b "$SWAP_PART" && -b "$root_part" ]] ||
+        die "Partition creation failed. Check that the disk is large enough."
 
-    log "Formatting and mounting"
+    log "Formatting EFI, swap and root partitions"
     mkfs.fat -F32 "$efi_part"
+    mkswap "$SWAP_PART"
     mkfs.ext4 -F "$root_part"
+
+    log "Enabling swap and mounting root/EFI"
+    swapon "$SWAP_PART"
+    SWAP_ENABLED=1
     mount "$root_part" /mnt
     mkdir -p /mnt/boot
     mount "$efi_part" /mnt/boot
@@ -167,7 +192,13 @@ install_base_system() {
         base linux linux-firmware amd-ucode \
         grub efibootmgr e2fsprogs dosfstools \
         sudo networkmanager git
-    genfstab -U /mnt >> /mnt/etc/fstab
+
+    genfstab -U /mnt > /mnt/etc/fstab
+    # Ensure the swap partition is persisted even if genfstab omits active swap.
+    local swap_uuid
+    swap_uuid="$(blkid -s UUID -o value "$SWAP_PART")"
+    grep -qF "UUID=$swap_uuid" /mnt/etc/fstab ||
+        printf 'UUID=%s none swap defaults 0 0\n' "$swap_uuid" >> /mnt/etc/fstab
 }
 
 configure_chroot() {
@@ -200,11 +231,11 @@ locale-gen
 printf 'LANG=%s\n' "$LOCALE" > /etc/locale.conf
 printf 'KEYMAP=%s\n' "$KEYMAP" > /etc/vconsole.conf
 printf '%s\n' "$HOSTNAME" > /etc/hostname
-cat > /etc/hosts <<EOF
+cat > /etc/hosts <<EOF_HOSTS
 127.0.0.1 localhost
 ::1 localhost
 127.0.1.1 ${HOSTNAME}.localdomain ${HOSTNAME}
-EOF
+EOF_HOSTS
 
 log "Creating user"
 useradd -m -G wheel -s /bin/bash "$USERNAME"
@@ -286,14 +317,14 @@ case "$DISPLAY_MANAGER" in
     greetd)
         pacman -S --needed --noconfirm greetd tuigreet
         if [[ "$DESKTOP" == hyprland ]]; then SESSION="Hyprland"; else SESSION="startplasma-wayland"; fi
-        cat > /etc/greetd/config.toml <<EOF
+        cat > /etc/greetd/config.toml <<EOF_GREETD
 [terminal]
 vt = 1
 
 [default_session]
 command = "tuigreet --time --remember --cmd ${SESSION}"
 user = "greeter"
-EOF
+EOF_GREETD
         systemctl enable greetd.service
         ;;
     none) ;;
@@ -334,7 +365,7 @@ main() {
     select_disk
 
     log "Installation summary"
-    printf 'Disk: %s\nDesktop: %s\nDisplay manager: %s\nHostname: %s\nUser: %s\nTimezone: %s\nLocale: %s\nKeymap: %s\n' \
+    printf 'Disk: %s\nDesktop: %s\nDisplay manager: %s\nHostname: %s\nUser: %s\nTimezone: %s\nLocale: %s\nKeymap: %s\nSwap: 8 GiB\n' \
         "$TARGET_DISK" "$DESKTOP" "$DISPLAY_MANAGER" "$hostname" "$username" \
         "$timezone" "$locale" "$keymap"
     local confirmation
@@ -350,6 +381,10 @@ main() {
     sync
     umount -R /mnt
     MOUNTED=0
+    if (( SWAP_ENABLED )); then
+        swapoff "$SWAP_PART"
+        SWAP_ENABLED=0
+    fi
     printf '\nRemove the installation USB and reboot.\n'
 }
 
