@@ -122,7 +122,7 @@
     "format": "󰅍",
     "tooltip": true,
     "tooltip-format": false,
-    "on-click": "~/.local/bin/cliphist-rofi",
+    "on-click": "~/.config/waybar/Scripts/cliphist-rofi",
     "on-click-right": "cliphist wipe",
     "on-click-middle": "wl-copy --clear",
   },
