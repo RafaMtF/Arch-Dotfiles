@@ -1,8 +1,9 @@
 # Rafa's dotfiles
 
-To install all packages use: 
+To recreate my setups, follow the following:
 
 ```bash
-$ chmod +x install.sh
+$ curl -LO https://raw.githubusercontent.com/RafaMtF/Arch-Dotfiles/main/install.sh
+$ chmod +x ./install.sh
 $ ./install.sh
 ```
